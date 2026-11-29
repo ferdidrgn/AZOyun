@@ -31,10 +31,7 @@ import '../football/football_chemistry_screen.dart';
 import '../football/football_career_path_screen.dart';
 import '../football/football_wordle_screen.dart';
 import '../football/football_link_path_screen.dart';
-<<<<<<< Updated upstream
-=======
 import '../football/football_shot_screen.dart';
->>>>>>> Stashed changes
 import '../sprint/sprint_rules.dart';
 import '../sprint/sprint_screen.dart';
 import '../arcade3d/three_arcade_screen.dart';
@@ -390,15 +387,12 @@ class _QuickGamesTab extends StatelessWidget {
         _QuickTile(emoji: '🥅', title: ThreeArcadeGame.penalty.title,
           subtitle: 'Kaleciyi geç · 6 vuruş', gradient: _strategyGrad,
           onTap: () => _push(context, const ThreeArcadeScreen(game: ThreeArcadeGame.penalty))),
-<<<<<<< Updated upstream
-=======
         _QuickTile(emoji: '🎯', title: 'Penaltı · 2D',
           subtitle: 'Nişan al, vuruş gücünü seç · 6 şut', gradient: _arcadeGrad,
           onTap: () => _push(context, const FootballShotScreen(mode: ShotMode.penalty))),
         _QuickTile(emoji: '🌀', title: 'Frikik · 2D',
           subtitle: 'Falso ver, barajı aş · 6 vuruş', gradient: _arcadeGrad,
           onTap: () => _push(context, const FootballShotScreen(mode: ShotMode.freeKick))),
->>>>>>> Stashed changes
       ]),
       const SizedBox(height: 26),
 

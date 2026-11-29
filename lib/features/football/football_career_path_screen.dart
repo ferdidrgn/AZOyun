@@ -1,16 +1,10 @@
 import 'dart:async';
 import 'dart:math';
 
-<<<<<<< Updated upstream
-import 'package:firebase_database/firebase_database.dart';
-import 'package:flutter/material.dart';
-
-=======
 import 'package:flutter/material.dart';
 
 import 'football_catalog_repository.dart';
 
->>>>>>> Stashed changes
 class _CareerPlayer {
   const _CareerPlayer(
       {required this.id, required this.name, required this.clubs});
@@ -65,15 +59,6 @@ class _FootballCareerPathScreenState extends State<FootballCareerPathScreen> {
     return const [];
   }
 
-<<<<<<< Updated upstream
-  Future<void> _load() async {
-    try {
-      final snapshot = await FirebaseDatabase.instance
-          .ref('footballCatalog/current/players')
-          .get()
-          .timeout(const Duration(seconds: 12));
-      final players = _maps(snapshot.value)
-=======
   String _normalizeName(String value) {
     var normalized = value.toLowerCase();
     const replacements = {
@@ -131,7 +116,6 @@ class _FootballCareerPathScreenState extends State<FootballCareerPathScreen> {
     try {
       final catalog = await FootballCatalogRepository.load();
       final players = _maps(catalog.data['players'])
->>>>>>> Stashed changes
           .map((raw) {
             final clubs = _maps(raw['careers'])
                 .where((spell) =>
@@ -183,17 +167,10 @@ class _FootballCareerPathScreenState extends State<FootballCareerPathScreen> {
   }
 
   List<_CareerPlayer> get _suggestions {
-<<<<<<< Updated upstream
-    final query = _query.text.trim().toLowerCase();
-    if (query.length < 2) return const [];
-    return _players
-        .where((player) => player.name.toLowerCase().contains(query))
-=======
     final query = _normalizeName(_query.text);
     if (query.length < 2) return const [];
     return _players
         .where((player) => _normalizeName(player.name).contains(query))
->>>>>>> Stashed changes
         .take(8)
         .toList(growable: false);
   }
@@ -215,11 +192,7 @@ class _FootballCareerPathScreenState extends State<FootballCareerPathScreen> {
         _message = 'Cevap: ${answer.name}';
       } else {
         _visibleClues = min(answer.clubs.length, _visibleClues + 1);
-<<<<<<< Updated upstream
-        _message = 'Olmadı. Bir sonraki kulüp rotası açıldı.';
-=======
         _message = 'Olmadı. Bir sonraki kayıtlı kulüp bilgisi açıldı.';
->>>>>>> Stashed changes
       }
     });
   }
@@ -232,28 +205,16 @@ class _FootballCareerPathScreenState extends State<FootballCareerPathScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _answer == null
-<<<<<<< Updated upstream
-              ? Center(
-                  child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(_message ?? 'Dinamik kariyer verisi yok.',
-                          textAlign: TextAlign.center)))
-=======
               ? FootballCatalogUnavailableView(
                   title: 'Kariyer verisine ulaşılamadı',
                   details: _message ?? 'Futbol kataloğu henüz kullanılamıyor.',
                   retrying: _loading,
                   onRetry: () => unawaited(_load()),
                 )
->>>>>>> Stashed changes
               : Center(
                   child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 650),
                   child: ListView(padding: const EdgeInsets.all(20), children: [
-<<<<<<< Updated upstream
-                    Text('Bu futbolcunun kulüp rotasını takip et ve adını bul.',
-                        style: theme.textTheme.titleMedium),
-=======
                     Text(
                         'Katalogda kayıtlı kulüp bilgilerinden futbolcunun adını bul.',
                         style: theme.textTheme.titleMedium),
@@ -262,7 +223,6 @@ class _FootballCareerPathScreenState extends State<FootballCareerPathScreen> {
                       'Bu liste kaynakta bulunan tarihli kulüp kayıtlarını gösterir; oyuncunun eksiksiz kariyer geçmişi olduğu anlamına gelmez.',
                       style: theme.textTheme.bodySmall,
                     ),
->>>>>>> Stashed changes
                     const SizedBox(height: 12),
                     LinearProgressIndicator(value: _tries / 6),
                     const SizedBox(height: 8),
@@ -274,11 +234,7 @@ class _FootballCareerPathScreenState extends State<FootballCareerPathScreen> {
                           child: ListTile(
                               leading: const Icon(Icons.shield_outlined),
                               title: Text(clue.club),
-<<<<<<< Updated upstream
-                              trailing: Text('${clue.year}'))),
-=======
                               trailing: Text('${clue.year} · kayıtlı'))),
->>>>>>> Stashed changes
                     if (!_finished) ...[
                       const SizedBox(height: 12),
                       TextField(

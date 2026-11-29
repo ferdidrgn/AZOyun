@@ -1,15 +1,13 @@
 const WIKIDATA_ENDPOINT = 'https://query-next.wikidata.org/sparql';
 const USER_AGENT = 'AZOyun/1.0 (https://azoyun.web.app/; football-catalog-sync)';
-<<<<<<< Updated upstream
-=======
 const MAX_SPARQL_ROWS = 12000;
+const MAX_CANDIDATE_PLAYERS = 1200;
 const MIN_PLAYERS = 100;
 const MIN_DATED_CAREER_PLAYERS = 20;
 
 function compareText(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
->>>>>>> Stashed changes
 
 function wikidataId(uri) {
   return typeof uri === 'string' ? uri.match(/(Q\d+)$/)?.[1] ?? null : null;
@@ -77,27 +75,6 @@ export function buildDailyConnections(players, date = new Date().toISOString().s
   }
 
   const seed = dailySeed(`${date}:connections`);
-<<<<<<< Updated upstream
-  const candidates = seededShuffle(
-    [...groups.values()].filter((group) => group.playerIds.length >= 4).sort((a, b) => a.tag.localeCompare(b.tag)),
-    seed,
-  );
-  const chosenGroups = [];
-  const usedPlayers = new Set();
-  for (const candidate of candidates) {
-    if (chosenGroups.length === 4) break;
-    const available = seededShuffle(
-      candidate.playerIds.filter((id) => !usedPlayers.has(id)).sort(),
-      dailySeed(`${date}:${candidate.tag}`),
-    );
-    if (available.length < 4) continue;
-    const playerIds = available.slice(0, 4);
-    playerIds.forEach((id) => usedPlayers.add(id));
-    chosenGroups.push({ id: candidate.tag, label: candidate.label, playerIds });
-  }
-  if (chosenGroups.length !== 4) {
-    throw new Error('Wikidata result cannot produce four disjoint Connections groups.');
-=======
   const byTag = [...groups.values()]
     .map((group) => ({ ...group, playerIds: [...new Set(group.playerIds)].sort(compareText) }))
     .filter((group) => group.playerIds.length >= 4)
@@ -180,7 +157,6 @@ export function buildDailyConnections(players, date = new Date().toISOString().s
   const uniquePlayerIds = chosenGroups.flatMap((group) => group.playerIds);
   if (new Set(uniquePlayerIds).size !== 16) {
     throw new Error('Connections pack validation failed: expected 16 distinct players.');
->>>>>>> Stashed changes
   }
   return {
     gameId: `connections-${date}`,
@@ -208,22 +184,14 @@ function selectGrid(players, clubLabels, countryLabels, date) {
     .sort((a, b) => {
       const totalA = [...counts.entries()].filter(([key]) => key.startsWith(`${a}|`)).reduce((n, [, v]) => n + v, 0);
       const totalB = [...counts.entries()].filter(([key]) => key.startsWith(`${b}|`)).reduce((n, [, v]) => n + v, 0);
-<<<<<<< Updated upstream
-      return totalB - totalA || a.localeCompare(b);
-=======
       return totalB - totalA || compareText(a, b);
->>>>>>> Stashed changes
     })
     .slice(0, 12);
   const topCountries = [...countries.keys()]
     .sort((a, b) => {
       const totalA = [...counts.entries()].filter(([key]) => key.endsWith(`|${a}`)).reduce((n, [, v]) => n + v, 0);
       const totalB = [...counts.entries()].filter(([key]) => key.endsWith(`|${b}`)).reduce((n, [, v]) => n + v, 0);
-<<<<<<< Updated upstream
-      return totalB - totalA || a.localeCompare(b);
-=======
       return totalB - totalA || compareText(a, b);
->>>>>>> Stashed changes
     })
     .slice(0, 12);
   const validGrids = [];
@@ -260,8 +228,6 @@ export function buildDailyBox2Box(players, date = new Date().toISOString().slice
   };
 }
 
-<<<<<<< Updated upstream
-=======
 /** Rejects partial or structurally unsafe source snapshots before publication. */
 export function validateFootballCatalog(catalog) {
   if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog)) {
@@ -337,11 +303,18 @@ export function buildDailyFootballPublication(catalog, date = new Date().toISOSt
   };
 }
 
->>>>>>> Stashed changes
 /** Fetches a bounded Wikidata slice and produces the app's versioned grid catalogue. */
 export async function fetchFootballCatalog({ now = new Date(), fetchImpl = fetch } = {}) {
   const query = `
     SELECT ?player ?playerLabel ?country ?countryLabel ?sportNationality ?club ?clubLabel ?position ?positionLabel ?start ?end WHERE {
+      {
+        SELECT DISTINCT ?player WHERE {
+          ?player wdt:P106 wd:Q937857 ; p:P54 ?datedCareer .
+          ?datedCareer ps:P54 ?datedClub ; pq:P580 ?careerStart .
+        }
+        ORDER BY DESC(?player)
+        LIMIT ${MAX_CANDIDATE_PLAYERS}
+      }
       ?player wdt:P106 wd:Q937857 ; wdt:P27 ?citizenship ; p:P54 ?statement .
       ?statement ps:P54 ?club .
       OPTIONAL { ?player wdt:P1532 ?sportNationality . }
@@ -351,12 +324,8 @@ export async function fetchFootballCatalog({ now = new Date(), fetchImpl = fetch
       OPTIONAL { ?statement pq:P582 ?end . }
       SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
     }
-<<<<<<< Updated upstream
-    LIMIT 12000
-=======
     ORDER BY STR(?player) STR(?club) STR(?citizenship) STR(?start) STR(?end) STR(?position)
     LIMIT ${MAX_SPARQL_ROWS + 1}
->>>>>>> Stashed changes
   `;
   const body = new URLSearchParams({ query, timeout: '50s' });
   const response = await fetchImpl(WIKIDATA_ENDPOINT, {
@@ -371,12 +340,6 @@ export async function fetchFootballCatalog({ now = new Date(), fetchImpl = fetch
   });
   if (!response.ok) throw new Error(`Wikidata returned HTTP ${response.status}.`);
   const payload = await response.json();
-<<<<<<< Updated upstream
-  const playerMap = new Map();
-  const clubLabels = new Map();
-  const countryLabels = new Map();
-  for (const binding of payload.results?.bindings ?? []) {
-=======
   const bindings = payload.results?.bindings;
   if (!Array.isArray(bindings)) throw new Error('Wikidata response did not contain a result binding list.');
   if (bindings.length > MAX_SPARQL_ROWS) {
@@ -388,7 +351,6 @@ export async function fetchFootballCatalog({ now = new Date(), fetchImpl = fetch
   const clubLabels = new Map();
   const countryLabels = new Map();
   for (const binding of bindings) {
->>>>>>> Stashed changes
     const id = wikidataId(binding.player?.value);
     const clubId = wikidataId(binding.club?.value);
     const countryId = wikidataId(binding.country?.value);
@@ -405,12 +367,17 @@ export async function fetchFootballCatalog({ now = new Date(), fetchImpl = fetch
       id, name, careers: new Map(), countries: new Map(), positions: new Map(),
       sportNationalities: new Map(),
     };
+    const startYear = year(binding.start?.value);
+    const endYear = year(binding.end?.value);
+    // Source qualifiers are community-maintained and occasionally contradictory.
+    // Discard an impossible spell rather than rejecting the entire weekly refresh.
+    if (startYear && endYear && endYear < startYear) continue;
     const spellKey = `${clubId}:${binding.start?.value ?? ''}:${binding.end?.value ?? ''}`;
     player.careers.set(spellKey, {
       id: clubId,
       label: clubLabel,
-      ...(year(binding.start?.value) ? { startYear: year(binding.start.value) } : {}),
-      ...(year(binding.end?.value) ? { endYear: year(binding.end.value) } : {}),
+      ...(startYear ? { startYear } : {}),
+      ...(endYear ? { endYear } : {}),
     });
     player.countries.set(countryId, { id: countryId, label: countryLabel });
     if (positionId && positionLabel) player.positions.set(positionId, positionLabel);
@@ -432,17 +399,6 @@ export async function fetchFootballCatalog({ now = new Date(), fetchImpl = fetch
       tags: [...new Set(tags)],
       countries,
       positions,
-<<<<<<< Updated upstream
-      sportNationalityId: player.sportNationalities.keys().next().value ?? null,
-      careers,
-    };
-  }).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
-  if (players.length < 100) throw new Error(`Wikidata returned only ${players.length} usable players; preserving previous release.`);
-
-  const date = now.toISOString().slice(0, 10);
-  const grid = buildDailyBox2Box(players, date);
-  return {
-=======
       positionIds: [...player.positions.keys()].sort(compareText),
       sportNationalityId: player.sportNationalities.keys().next().value ?? null,
       careers,
@@ -451,20 +407,14 @@ export async function fetchFootballCatalog({ now = new Date(), fetchImpl = fetch
 
   const date = now.toISOString().slice(0, 10);
   const catalog = {
->>>>>>> Stashed changes
     datasetVersion: `wikidata-${date}`,
     generatedAt: now.toISOString(),
     source: 'Wikidata Query Service (CC0 structured data)',
     coverage: { players: players.length, clubs: clubLabels.size, countries: countryLabels.size },
     players,
-<<<<<<< Updated upstream
-    grids: { box2box: { current: grid } },
-  };
-=======
     grids: {},
   };
   validateFootballCatalog(catalog);
   // Preflight both games before returning this candidate to any publisher.
   return buildDailyFootballPublication(catalog, date);
->>>>>>> Stashed changes
 }

@@ -1,14 +1,8 @@
 import 'dart:async';
 
-<<<<<<< Updated upstream
-import 'package:firebase_database/firebase_database.dart';
-import 'package:flutter/material.dart';
-
-=======
 import 'package:flutter/material.dart';
 
 import 'football_catalog_repository.dart';
->>>>>>> Stashed changes
 import 'football_chemistry_rules.dart';
 
 class FootballChemistryScreen extends StatefulWidget {
@@ -41,10 +35,7 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
   bool _loading = true;
   String? _error;
   String _datasetVersion = '—';
-<<<<<<< Updated upstream
-=======
   String _datasetSource = '';
->>>>>>> Stashed changes
 
   @override
   void initState() {
@@ -74,19 +65,12 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
     return const [];
   }
 
-<<<<<<< Updated upstream
-  List<String> _strings(Object? raw) {
-=======
   List<String> _positionValues(Object? raw) {
->>>>>>> Stashed changes
     final values = raw is Iterable
         ? raw
         : raw is Map
             ? raw.values
             : const [];
-<<<<<<< Updated upstream
-    return values.whereType<String>().toList(growable: false);
-=======
     return values
         .map((value) {
           if (value is String) return value;
@@ -244,7 +228,6 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
       groups.add('FW');
     }
     return groups;
->>>>>>> Stashed changes
   }
 
   List<FootballCareerSpell> _careers(Object? raw) => _maps(raw)
@@ -262,17 +245,6 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
       .toList();
 
   Future<void> _load() async {
-<<<<<<< Updated upstream
-    try {
-      final snapshot = await FirebaseDatabase.instance
-          .ref('footballCatalog/current')
-          .get()
-          .timeout(const Duration(seconds: 12));
-      final root = snapshot.value;
-      if (root is! Map)
-        throw StateError('Dinamik futbol kataloğu yayınlanmadı.');
-      final data = Map<String, dynamic>.from(root);
-=======
     if (mounted) {
       setState(() {
         _loading = true;
@@ -282,17 +254,12 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
     try {
       final loaded = await FootballCatalogRepository.load();
       final data = loaded.data;
->>>>>>> Stashed changes
       final catalog = _maps(data['players'])
           .map((raw) {
             return ChemistryPlayer(
               id: '${raw['id'] ?? ''}',
               name: '${raw['name'] ?? ''}',
-<<<<<<< Updated upstream
-              position: _strings(raw['positions']).join(', '),
-=======
               position: _positionValues(raw['positions']).join(', '),
->>>>>>> Stashed changes
               careers: _careers(raw['careers']),
               sportNationalityId: raw['sportNationalityId']?.toString(),
             );
@@ -304,10 +271,7 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
       setState(() {
         _catalog = catalog;
         _datasetVersion = '${data['datasetVersion'] ?? 'unknown'}';
-<<<<<<< Updated upstream
-=======
         _datasetSource = loaded.sourceLabel;
->>>>>>> Stashed changes
         _loading = false;
       });
     } catch (error) {
@@ -321,22 +285,6 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
 
   bool _fits(ChemistryPlayer player, String role) {
     if (player.position.isEmpty) return true;
-<<<<<<< Updated upstream
-    final position = player.position.toLowerCase();
-    return switch (role) {
-      'GK' => position.contains('goalkeeper'),
-      'DF' => position.contains('defender') || position.contains('back'),
-      'MF' => position.contains('midfielder'),
-      'FW' => position.contains('forward') ||
-          position.contains('striker') ||
-          position.contains('winger'),
-      _ => true,
-    };
-  }
-
-  List<ChemistryPlayer> get _suggestions {
-    final query = _search.text.trim().toLowerCase();
-=======
     final groups = _positionGroups(player.position);
     // Wikidata's P413 labels are multilingual and can be absent or unusual.
     // Keep unclassified records available instead of silently treating a
@@ -346,18 +294,13 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
 
   List<ChemistryPlayer> get _suggestions {
     final query = _normalizePlayerName(_search.text);
->>>>>>> Stashed changes
     if (query.length < 2) return const [];
     final used = _squad.values.map((player) => player.id).toSet();
     return _catalog
         .where((player) =>
             !used.contains(player.id) &&
             _fits(player, _formation[_activeSlot]) &&
-<<<<<<< Updated upstream
-            player.name.toLowerCase().contains(query))
-=======
             _normalizePlayerName(player.name).contains(query))
->>>>>>> Stashed changes
         .take(8)
         .toList(growable: false);
   }
@@ -385,40 +328,12 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
     if (_catalog.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Kimya XI')),
-<<<<<<< Updated upstream
-        body: Center(
-            child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.cloud_download_outlined, size: 48),
-                    const SizedBox(height: 12),
-                    Text('Futbol kataloğu hazır değil',
-                        style: theme.textTheme.titleLarge),
-                    Text(
-                        _error ??
-                            'İlk Wikidata paketi yayımlandığında kadro kurabileceksin.',
-                        textAlign: TextAlign.center),
-                    TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _loading = true;
-                            _error = null;
-                          });
-                          unawaited(_load());
-                        },
-                        child: const Text('Yeniden dene')),
-                  ],
-                ))),
-=======
         body: FootballCatalogUnavailableView(
           title: 'Futbol kataloğu açılamadı',
           details: _error ?? 'Bağlantını kontrol edip yeniden dene.',
           retrying: _loading,
           onRetry: () => unawaited(_load()),
         ),
->>>>>>> Stashed changes
       );
     }
     final report = FootballChemistryRules.calculate(_squad.values);
@@ -431,11 +346,7 @@ class _FootballChemistryScreenState extends State<FootballChemistryScreen> {
           Row(children: [
             Expanded(
                 child: Text(
-<<<<<<< Updated upstream
-                    'Veri $_datasetVersion · ${_squad.length}/11 oyuncu',
-=======
                     'Veri $_datasetVersion · $_datasetSource · ${_squad.length}/11 oyuncu',
->>>>>>> Stashed changes
                     style: theme.textTheme.titleSmall)),
             Text('${report.totalPoints} KİMYA',
                 style: theme.textTheme.titleMedium
