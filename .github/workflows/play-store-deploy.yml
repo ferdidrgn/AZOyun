@@ -116,6 +116,10 @@ jobs:
           flutter build appbundle --release --build-number="$build_number" --target-platform android-arm,android-arm64 "${defines[@]}"
           flutter build apk --release --split-per-abi --build-number="$build_number" --target-platform android-arm,android-arm64 "${defines[@]}"
 
+      - name: Wear OS release APK derle (imzalı)
+        working-directory: android
+        run: ./gradlew :wear:assembleRelease -PwearVersionCode="$((10000 + GITHUB_RUN_NUMBER))"
+
       - name: AAB imzasını doğrula
         run: |
           aab=build/app/outputs/bundle/release/app-release.aab
@@ -140,6 +144,14 @@ jobs:
         with:
           name: azoyun-signed-apks
           path: build/app/outputs/flutter-apk/app-*-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: İmzalı Wear OS APK'sını sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: azoyun-wear-signed-apk
+          path: android/wear/build/outputs/apk/release/wear-release.apk
           if-no-files-found: error
           retention-days: 14
 
