@@ -67,6 +67,6 @@ jobs:
           name: azoyun-debug-apks
           path: |
             build/app/outputs/flutter-apk/app-debug.apk
-            android/wear/build/outputs/apk/debug/wear-debug.apk
+            build/wear/outputs/apk/debug/wear-debug.apk
           if-no-files-found: error
           retention-days: 14
