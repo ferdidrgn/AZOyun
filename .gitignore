@@ -151,3 +151,5 @@ app.*.symbols
 database-debug.log
 *.sqlite-journal
 *.dump
+
+/_app_gorseller
