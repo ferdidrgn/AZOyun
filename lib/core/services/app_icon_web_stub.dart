@@ -1,0 +1,1 @@
+void updateWebIcon(int iconId) {}

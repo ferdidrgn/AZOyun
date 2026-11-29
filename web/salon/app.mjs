@@ -9,6 +9,8 @@ const joinPath = location.pathname.split("/").filter(Boolean);
 const invite = joinPath[0] === "join" || params.has("join") ||
   (params.has("game") && params.has("code"));
 
+applySavedWebIcon();
+
 if (roomRoute !== null) {
   markPrivate();
   import("./table.mjs").then(({ openTable }) => openTable(main, params));
@@ -25,6 +27,9 @@ if (roomRoute !== null) {
 } else if (params.has("profil")) {
   markPrivate();
   import("./profile.mjs").then(({ openProfile }) => openProfile(main));
+} else if (params.has("ayarlar")) {
+  markPrivate();
+  import("./settings.mjs").then(({ openSettings }) => openSettings(main));
 } else if (play === "ayna") {
   openMirror();
 } else if (play === "futbol-grid") {
@@ -94,6 +99,23 @@ function markPrivate() {
     document.head.append(robots);
   }
   robots.content = "noindex";
+}
+
+function applySavedWebIcon() {
+  try {
+    const id = localStorage.getItem("az-app-icon-v1");
+    if (!["3", "8", "13"].includes(id)) return;
+    for (const link of document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')) {
+      link.href = `/icons/az-icon-${id}.png`;
+    }
+    for (const icon of document.querySelectorAll(".brand-icon")) {
+      icon.src = `/icons/az-icon-${id}.png`;
+    }
+    const manifest = document.querySelector('link[rel="manifest"]');
+    if (manifest) manifest.href = `/manifest-${id}.json`;
+  } catch (_) {
+    // Storage can be unavailable in private browsing; icon 8 remains the default.
+  }
 }
 
 function showAppInvite(game, code) {

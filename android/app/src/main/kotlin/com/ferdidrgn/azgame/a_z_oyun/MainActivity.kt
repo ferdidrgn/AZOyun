@@ -1,6 +1,8 @@
 package com.ferdidrgn.azgame
 
 import android.os.Bundle
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.ApiException
@@ -23,6 +25,19 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "azoyun/app_icon")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "setAppIcon") {
+                    result.notImplemented()
+                } else {
+                    val iconId = call.argument<Int>("iconId")
+                    if (iconId == null || iconId !in setOf(3, 8, 13)) {
+                        result.error("invalid_icon", "Unsupported app icon", null)
+                    } else {
+                        result.success(setLauncherIcon(iconId))
+                    }
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "azoyun/play_games")
             .setMethodCallHandler { call, result ->
                 if (call.method == "player") {
@@ -45,6 +60,26 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+    }
+
+    private fun setLauncherIcon(iconId: Int): Boolean = try {
+        val aliases = listOf(3, 8, 13)
+        val selected = ComponentName(this, "com.ferdidrgn.azgame.LauncherIcon$iconId")
+        packageManager.setComponentEnabledSetting(
+            selected,
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP,
+        )
+        aliases.filter { it != iconId }.forEach { otherId ->
+            packageManager.setComponentEnabledSetting(
+                ComponentName(this, "com.ferdidrgn.azgame.LauncherIcon$otherId"),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP,
+            )
+        }
+        true
+    } catch (_: Exception) {
+        false
     }
 
     private fun loadPlayer(interactive: Boolean, result: MethodChannel.Result) {

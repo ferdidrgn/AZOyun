@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/services/onboarding_service.dart';
 import '../../core/theme/felt.dart';
+import '../../core/widgets/az_app_mark.dart';
 import '../home/home_screen.dart';
 import 'onboarding_screen.dart';
 
@@ -46,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const FeltMark(size: 180),
+              const AzAppMark(size: 180),
               const SizedBox(height: 20),
               Text('AZ Oyun', style: feltDisplay(palette.ink, 40)),
               const SizedBox(height: 8),

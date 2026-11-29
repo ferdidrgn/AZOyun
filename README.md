@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/icon.jpg" alt="AZ Oyun logo" width="120" height="120" style="border-radius:24px" />
+<img src="web/icon.png" alt="AZ Oyun logo" width="120" height="120" />
 
 # 🎮 AZ Oyun
 

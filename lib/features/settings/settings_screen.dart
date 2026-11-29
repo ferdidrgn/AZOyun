@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/services/analytics_service.dart';
+import '../../core/services/app_icon_service.dart';
 import '../../core/services/app_strings.dart';
 import '../../core/services/iap_service.dart';
 import '../../core/services/language_service.dart';
@@ -32,6 +33,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   bool _buyingPremium = false;
   DateTime? _premiumUntil;
   bool? _notificationsEnabled;
+  int? _iconChanging;
 
   @override
   void initState() {
@@ -154,13 +156,18 @@ class _SettingsScreenState extends State<SettingsScreen>
           ThemeService.instance,
           LanguageService.instance,
           PlayGamesService.instance,
+          AppIconService.instance,
         ]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
             _sectionLabel(context, t('settings_appearance')),
             _themeCard(context),
-            const SizedBox(height: 10),
+            if (AppIconService.isSupportedPlatform) ...[
+              const SizedBox(height: 10),
+              _appIconCard(context),
+              const SizedBox(height: 20),
+            ],
             _tile(
               context,
               icon: Icons.language_rounded,
@@ -399,6 +406,116 @@ class _SettingsScreenState extends State<SettingsScreen>
         ),
       ),
     );
+  }
+
+  Widget _appIconCard(BuildContext context) {
+    final service = AppIconService.instance;
+    final labels = <int, String>{
+      3: t('settings_app_icon_3'),
+      8: t('settings_app_icon_8'),
+      13: t('settings_app_icon_13'),
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t('settings_app_icon'),
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(t('settings_app_icon_body'),
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12)),
+            const SizedBox(height: 14),
+            GridView.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.32,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                for (final id in AppIconService.iconIds)
+                  _appIconOption(context, id, labels[id]!,
+                      service.selectedIconId == id),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _appIconOption(
+      BuildContext context, int iconId, String label, bool selected) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$label, ${selected ? t('settings_app_icon_selected') : ''}',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: selected || _iconChanging ? null : () => _selectAppIcon(iconId),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
+            border: Border.all(
+                color: selected ? colors.primary : colors.outlineVariant,
+                width: selected ? 2 : 1),
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset('assets/branding/az-icon-$iconId.png',
+                    width: 44, height: 44, fit: BoxFit.cover),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w700)),
+                    if (iconId == AppIconService.defaultIconId)
+                      Text(t('settings_app_icon_default'),
+                          style: TextStyle(fontSize: 10, color: colors.primary)),
+                  ],
+                ),
+              ),
+              if (_iconChanging == iconId)
+                const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+              else if (selected)
+                Icon(Icons.check_circle_rounded, color: colors.primary, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectAppIcon(int iconId) async {
+    setState(() => _iconChanging = iconId);
+    final applied = await AppIconService.instance.select(iconId);
+    if (!mounted) return;
+    setState(() => _iconChanging = null);
+    if (!applied) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t('settings_app_icon_failed'))),
+      );
+    }
   }
 
   Future<void> _pickCustomColor(BuildContext context) async {

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 
 import 'config/firebase_options.dart';
 import 'services/ad_service.dart';
+import 'services/app_icon_service.dart';
 import 'services/analytics_service.dart';
 import 'services/deep_link_service.dart';
 import 'services/cosmetic_service.dart';
@@ -65,6 +66,7 @@ class AppInitializer {
     await CosmeticService.instance.load();
     await ThemeService.instance.load();
     await LanguageService.instance.load();
+    await AppIconService.instance.load();
 
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(

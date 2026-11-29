@@ -6,6 +6,7 @@ import '../../core/services/cosmetic_service.dart';
 import '../../core/services/iap_service.dart';
 import '../../core/navigation/join_router.dart';
 import '../../core/widgets/room_qr_scanner.dart';
+import '../../core/widgets/az_app_mark.dart';
 import '../../core/quickplay/quickplay.dart';
 import '../../core/theme/az_theme.dart';
 import '../../core/theme/felt.dart';
@@ -184,7 +185,7 @@ class _HomeHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
       child: Row(
         children: [
-          const FeltMark(size: 52),
+          const AzAppMark(size: 52),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

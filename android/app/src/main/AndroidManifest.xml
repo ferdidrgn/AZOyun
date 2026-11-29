@@ -24,7 +24,7 @@
 
     <application
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_launcher_8"
         android:banner="@drawable/tv_banner"
         android:label="AZOyun">
 
@@ -49,11 +49,6 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
 
             <intent-filter>
@@ -70,6 +65,44 @@
             </intent-filter>
         </activity>
 
+        <!-- User-selectable Android home-screen icons. Icon 8 is the install default. -->
+        <activity-alias
+            android:name=".LauncherIcon3"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_3"
+            android:label="AZ Oyun">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherIcon8"
+            android:targetActivity=".MainActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_8"
+            android:label="AZ Oyun">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherIcon13"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_13"
+            android:label="AZ Oyun">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".TvActivity"
             android:exported="true"
@@ -85,7 +118,7 @@
         <!-- FCM: uygulama ön planda değilken varsayılan bildirim ikonu/kanalı. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_launcher" />
+            android:resource="@mipmap/ic_launcher_8" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="az_oyun_default_channel" />

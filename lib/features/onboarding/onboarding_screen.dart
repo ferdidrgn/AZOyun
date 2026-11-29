@@ -6,6 +6,7 @@ import '../../core/services/app_strings.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/onboarding_service.dart';
 import '../../core/theme/felt.dart';
+import '../../core/widgets/az_app_mark.dart';
 import '../home/home_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -65,7 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Text(t('common_skip'), style: feltUi(palette.muted, 15)),
               ),
             ),
-            const FeltMark(size: 96),
+            const AzAppMark(size: 96),
             Expanded(
               child: PageView.builder(
                 controller: _controller,

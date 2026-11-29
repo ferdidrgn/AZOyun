@@ -64,7 +64,7 @@ class NotificationService {
   }
 
   Future<void> _initLocalNotifications() async {
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher_8');
     const initSettings = InitializationSettings(android: androidInit);
     try {
       await _localNotifications.initialize(initSettings);
