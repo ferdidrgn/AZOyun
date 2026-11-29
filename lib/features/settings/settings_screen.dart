@@ -457,7 +457,9 @@ class _SettingsScreenState extends State<SettingsScreen>
       label: '$label, ${selected ? t('settings_app_icon_selected') : ''}',
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: selected || _iconChanging ? null : () => _selectAppIcon(iconId),
+        onTap: selected || _iconChanging != null
+            ? null
+            : () => _selectAppIcon(iconId),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.all(6),
