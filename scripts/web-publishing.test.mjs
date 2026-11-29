@@ -19,7 +19,7 @@ test("built web salon serves canonical games, ad verification and app associatio
   }
   const { body: sitemap } = await read("/sitemap.xml");
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((entry) => new URL(entry[1]));
-  assert.equal(urls.filter((url) => url.pathname.startsWith("/oyun/")).length, 44);
+  assert.equal(urls.filter((url) => url.pathname.startsWith("/oyun/")).length, 45);
   assert.equal(new Set(urls.map(String)).size, urls.length);
   const { body: home } = await read("/");
   assert.match(home, /href="\/salon\/style\.css"/);
